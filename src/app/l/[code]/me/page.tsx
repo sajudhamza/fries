@@ -45,6 +45,7 @@ export default async function MePage({ params, searchParams }: { params: { code:
         {waitingForVideo && <LateFill code={loc.code} formId="profile-form" />}
         {searchParams.error === "name" && <Notice tone="error">Add your name so people know who you are.</Notice>}
         {searchParams.error === "prefs" && <Notice tone="error">Tell us who you are and who you&apos;d like to see.</Notice>}
+        {searchParams.error === "instagram" && <Notice tone="error">That doesn&apos;t look like an Instagram username. Use letters, numbers, dots and underscores.</Notice>}
         {searchParams.prefs && <Notice>The host made this a matchmaking event. Add your preferences below to keep browsing.</Notice>}
 
         {ownVideo && (
@@ -135,6 +136,38 @@ export default async function MePage({ params, searchParams }: { params: { code:
             />
           </label>
         )}
+
+        <fieldset className="card space-y-3 p-4">
+          <legend className="sr-only">Instagram</legend>
+          <label className="block">
+            <span className="label">Instagram <span className="normal-case tracking-normal text-forest/55">(optional)</span></span>
+            <span className="relative block">
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-forest/50">@</span>
+              <input
+                name="instagram"
+                className="input pl-8"
+                defaultValue={f.instagram}
+                placeholder="yourname"
+                maxLength={100}
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                autoComplete="off"
+              />
+            </span>
+          </label>
+          <div className="space-y-1.5 text-sm text-forest/80">
+            <p className="text-xs text-forest/55">Who can see it?</p>
+            <label className="flex gap-2">
+              <input type="radio" name="instagramVisibility" value="matches" defaultChecked={f.instagramVisibility !== "everyone"} className="mt-0.5 h-4 w-4 accent-forest" />
+              Only people I match with
+            </label>
+            <label className="flex gap-2">
+              <input type="radio" name="instagramVisibility" value="everyone" defaultChecked={f.instagramVisibility === "everyone"} className="mt-0.5 h-4 w-4 accent-forest" />
+              Everyone at this event
+            </label>
+          </div>
+        </fieldset>
 
         <button className="btn-primary w-full py-3.5 text-base">{isLive ? "Save" : "Go live"}</button>
       </form>

@@ -23,6 +23,8 @@ export default async function PersonPage({ params }: { params: { code: string; i
   const f = p.fields;
   const business = loc.eventType === "business";
   const facts = (business ? [f.occupation, f.pronouns] : [f.height, f.pronouns, f.occupation]).filter(Boolean);
+  // Instagram: everyone at the event if they chose that, otherwise only once you've matched.
+  const instagram = f.instagram && (f.instagramVisibility === "everyone" || match) ? f.instagram : null;
 
   return (
     <PublicShell loc={loc}>
@@ -50,6 +52,21 @@ export default async function PersonPage({ params }: { params: { code: string; i
       )}
       <h1 className="mt-5 font-display text-4xl">{f.name}{!business && f.age ? <span className="font-normal text-forest/70">, {f.age}</span> : null}</h1>
       {facts.length > 0 && <p className="mt-1 text-forest/70">{facts.join(" · ")}</p>}
+      {instagram && (
+        <a
+          href={`https://instagram.com/${encodeURIComponent(instagram)}`}
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          className="chip mt-3 inline-flex items-center gap-1.5 font-semibold"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+          </svg>
+          @{instagram}
+        </a>
+      )}
 
       {f.bio && <p className="mt-6 whitespace-pre-line text-lg leading-relaxed">{f.bio}</p>}
 

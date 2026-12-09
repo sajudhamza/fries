@@ -9,7 +9,7 @@ import { videoStorage, type UploadTarget } from "./video-storage";
 import { clearAttendeeSession, setAttendeeSession } from "./session";
 import { newId, nowIso } from "./util";
 import {
-  EMPTY_FIELDS, GENDERS, INTERESTS, VIDEO_MAX_BYTES, VIDEO_MAX_SECONDS, VIDEO_MIN_SECONDS,
+  EMPTY_FIELDS, GENDERS, INTERESTS, parseInstagram, VIDEO_MAX_BYTES, VIDEO_MAX_SECONDS, VIDEO_MIN_SECONDS,
   profileFieldsFor, type FieldKey, type Gender, type Interest, type Location, type Profile, type ProfileFields,
 } from "./types";
 
@@ -127,6 +127,8 @@ export async function saveProfile(code: string, formData: FormData) {
   const interestedIn = String(formData.get("interestedIn") ?? "");
   const matchmaking = loc.eventType === "matchmaking";
   const ageRaw = Number(clip(formData.get("age"), 3));
+  const instagram = parseInstagram(clip(formData.get("instagram"), 100));
+  if (instagram === null) redirect(`/l/${code}/me?error=instagram`);
   const fields: ProfileFields = {
     name: clip(formData.get("name"), 60),
     age: Number.isInteger(ageRaw) && ageRaw >= 18 && ageRaw < 120 ? ageRaw : null,
@@ -140,6 +142,8 @@ export async function saveProfile(code: string, formData: FormData) {
     gender: matchmaking && gender in GENDERS ? (gender as Gender) : "",
     interestedIn: matchmaking && interestedIn in INTERESTS ? (interestedIn as Interest) : "",
     showVideo: formData.get("showVideo") === "on" && !!me.videoKey,
+    instagram,
+    instagramVisibility: formData.get("instagramVisibility") === "everyone" ? "everyone" : "matches",
   };
   if (!fields.name) redirect(`/l/${code}/me?error=name`);
   if (matchmaking && (!fields.gender || !fields.interestedIn)) redirect(`/l/${code}/me?error=prefs`);

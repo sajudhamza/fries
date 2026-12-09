@@ -46,7 +46,13 @@ export interface ProfileFields {
   interestedIn: Interest | "";
   /** The guest chose to play their intro video on their profile. Off for anyone who joined before it was offered. */
   showVideo: boolean;
+  /** Instagram username without the @ (optional). Never filled from the video. */
+  instagram: string;
+  /** Who sees the Instagram link: only people you matched with (default) or everyone at the event. */
+  instagramVisibility: InstagramVisibility;
 }
+
+export type InstagramVisibility = "matches" | "everyone";
 
 export type Gender = "man" | "woman" | "nonbinary";
 export type Interest = "men" | "women" | "everyone";
@@ -93,7 +99,23 @@ export const EMPTY_FIELDS: ProfileFields = {
   gender: "",
   interestedIn: "",
   showVideo: false,
+  instagram: "",
+  instagramVisibility: "matches",
 };
+
+/**
+ * Accepts "@name", "name", or an instagram.com profile link; returns the bare username, "" for
+ * empty input, or null if it isn't a valid Instagram username (letters, numbers, . and _, max 30).
+ */
+export function parseInstagram(raw: string): string | null {
+  let v = raw.trim();
+  if (!v) return "";
+  const link = /^(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/([^/?#\s]+)\/?(?:[?#].*)?$/i.exec(v);
+  if (link) v = link[1];
+  v = v.replace(/^@/, "");
+  if (!/^[A-Za-z0-9._]{1,30}$/.test(v) || v.startsWith(".") || v.endsWith(".") || v.includes("..")) return null;
+  return v.toLowerCase();
+}
 
 /**
  * The profile fields guests are asked about, in form order. Drives the recording clues, the
